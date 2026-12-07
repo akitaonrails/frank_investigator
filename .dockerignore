@@ -9,9 +9,10 @@
 
 # Ignore all environment files.
 /.env*
+/config/deploy.env*
 
 # Ignore all default key files.
-/config/master.key
+/config/*.key
 /config/credentials/*.key
 
 # Ignore all logfiles and tempfiles.
@@ -47,7 +48,10 @@
 /.devcontainer
 /.ai-jail
 /.claude
+/.crush
 /.lobster
+/.slim
+/coverage
 
 # Ignore Docker-related files
 /.dockerignore
