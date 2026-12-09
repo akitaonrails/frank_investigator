@@ -78,4 +78,4 @@ end
 
 gem "tailwindcss-rails", "~> 4.7"
 
-gem "ferrum", "~> 0.21.0"
+gem "ferrum", "~> 1.0.0"
