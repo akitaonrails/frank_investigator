@@ -70,4 +70,31 @@ class Llm::ProviderConfigTest < ActiveSupport::TestCase
     ENV["CHEAPER_INFERENCE_API_KEY"] = original_cheaper_inference
     ENV["OPENROUTER_API_KEY"] = original_openrouter
   end
+
+  test "uses hopscotch key and api base when llm provider is hopscotch" do
+    original_provider = Rails.configuration.x.frank_investigator.llm_provider
+    original_models = Rails.configuration.x.frank_investigator.llm_models
+    original_hopscotch = ENV["HOPSCOTCH_API_KEY"]
+    original_openrouter = ENV["OPENROUTER_API_KEY"]
+
+    Rails.configuration.x.frank_investigator.llm_provider = "hopscotch"
+    Rails.configuration.x.frank_investigator.llm_models = [ "z-ai/glm-5.3" ]
+    ENV["HOPSCOTCH_API_KEY"] = "test-hopscotch-key"
+    ENV.delete("OPENROUTER_API_KEY")
+
+    assert_equal "HOPSCOTCH_API_KEY", Llm::ProviderConfig.api_key_env
+    assert_equal "z-ai/glm-5.3", Llm::ProviderConfig.default_models_for("hopscotch")
+    assert_predicate Llm::ProviderConfig, :available?
+
+    chat = Llm::ProviderConfig.chat(model: "z-ai/glm-5.3")
+    assert_equal "z-ai/glm-5.3", chat.model.id
+    assert_equal "https://api.hopscotchlabs.ai/v1", chat.provider.api_base
+    assert_equal "Bearer test-hopscotch-key", chat.provider.headers["Authorization"]
+    assert_nil RubyLLM.config.openai_api_base
+  ensure
+    Rails.configuration.x.frank_investigator.llm_provider = original_provider
+    Rails.configuration.x.frank_investigator.llm_models = original_models
+    ENV["HOPSCOTCH_API_KEY"] = original_hopscotch
+    ENV["OPENROUTER_API_KEY"] = original_openrouter
+  end
 end
