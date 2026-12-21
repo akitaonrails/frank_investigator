@@ -180,8 +180,9 @@ To route chat analysis through a provider other than the deployed default, set
 that provider's key to `.kamal/secrets`, and list the key name under
 `env.secret` in `config/deploy.yml`. Kamal fails a deploy when a key declared in
 `env.secret` is absent from `.kamal/secrets`, so add both together. The
-`cheaperinference` provider uses `CHEAPER_INFERENCE_API_KEY`; enabling it also
-requires a model from its public list (default `gpt-5.4-mini`).
+`cheaperinference` provider uses `CHEAPER_INFERENCE_API_KEY` (default
+`gpt-5.4-mini`), and `hopscotch` uses `HOPSCOTCH_API_KEY` (default
+`z-ai/glm-5.3`).
 
 Then bootstrap the server:
 
