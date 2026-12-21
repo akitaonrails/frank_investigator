@@ -25,10 +25,10 @@ module Investigations
         error_message: nil
       )
 
-      embedding = RubyLLM.embed(
+      embedding = embedding_client.embed(
         document.call,
         model: model_id,
-        provider: provider.presence,
+        provider: hopscotch? ? "openai" : provider.presence,
         assume_model_exists: provider.present?,
         dimensions:
       )
@@ -76,6 +76,21 @@ module Investigations
 
     def provider
       Rails.configuration.x.frank_investigator.embedding_provider
+    end
+
+    def hopscotch?
+      provider == "hopscotch"
+    end
+
+    # Hopscotch is OpenAI-compatible, so its embeddings use the OpenAI provider
+    # in an isolated RubyLLM.context, the same way as Hopscotch chat.
+    def embedding_client
+      return RubyLLM unless hopscotch?
+
+      RubyLLM.context do |config|
+        config.openai_api_key = ENV["HOPSCOTCH_API_KEY"]
+        config.openai_api_base = Llm::ProviderConfig::HOPSCOTCH_API_BASE
+      end
     end
 
     def model_id

@@ -74,7 +74,7 @@ Required environment variables:
 OPENROUTER_API_KEY=your_key_here           # Required when FRANK_INVESTIGATOR_LLM_PROVIDER=openrouter
 OPENAI_API_KEY=your_key_here               # Required when FRANK_INVESTIGATOR_LLM_PROVIDER=openai, and for direct OpenAI embeddings
 CHEAPER_INFERENCE_API_KEY=your_key_here    # Required when FRANK_INVESTIGATOR_LLM_PROVIDER=cheaperinference
-HOPSCOTCH_API_KEY=your_key_here            # Required when FRANK_INVESTIGATOR_LLM_PROVIDER=hopscotch
+HOPSCOTCH_API_KEY=your_key_here            # Required when FRANK_INVESTIGATOR_LLM_PROVIDER=hopscotch, and for Hopscotch embeddings
 ```
 
 Optional configuration:
@@ -86,7 +86,7 @@ FRANK_INVESTIGATOR_ARTICLE_FRESHNESS_TTL=3600  # Cache TTL in seconds (default: 
 FRANK_INVESTIGATOR_LLM_PROVIDER=openrouter      # or openai, cheaperinference (default model: gpt-5.4-mini), or hopscotch (default model: z-ai/glm-5.3)
 FRANK_INVESTIGATOR_LLM_MODELS=openai/gpt-5-mini,anthropic/claude-sonnet-4-6,google/gemini-2.5-pro
 FRANK_INVESTIGATOR_VECTOR_SEARCH_ENABLED=true
-FRANK_INVESTIGATOR_EMBEDDING_PROVIDER=openrouter   # or openai
+FRANK_INVESTIGATOR_EMBEDDING_PROVIDER=openrouter   # or openai, or hopscotch (e.g. cohere/embed-multilingual-v3.0 with 1024 dimensions)
 FRANK_INVESTIGATOR_EMBEDDING_MODEL=openai/text-embedding-3-small   # use text-embedding-3-small with provider=openai
 FRANK_INVESTIGATOR_EMBEDDING_DIMENSIONS=1536
 QUARANTINED_MODELS=                        # Comma-separated models to skip
