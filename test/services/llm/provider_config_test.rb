@@ -31,7 +31,8 @@ class Llm::ProviderConfigTest < ActiveSupport::TestCase
       "openai" => "gpt-6.1-terra",
       "openrouter" => "openai/gpt-5-mini",
       "cheaperinference" => "gpt-5.4-mini",
-      "hopscotch" => "z-ai/glm-5.3"
+      "hopscotch" => "z-ai/glm-5.3",
+      "martllm" => "x-ai/grok-4.3"
     }
 
     expected_fallbacks.each do |provider, expected|
@@ -130,5 +131,58 @@ class Llm::ProviderConfigTest < ActiveSupport::TestCase
     Rails.configuration.x.frank_investigator.llm_models = original_models
     ENV["HOPSCOTCH_API_KEY"] = original_hopscotch
     ENV["OPENROUTER_API_KEY"] = original_openrouter
+  end
+
+  test "uses martllm key and api base when llm provider is martllm" do
+    original_provider = Rails.configuration.x.frank_investigator.llm_provider
+    original_models = Rails.configuration.x.frank_investigator.llm_models
+    original_martllm = ENV["MARTLLM_API_KEY"]
+    original_openai = ENV["OPENAI_API_KEY"]
+
+    Rails.configuration.x.frank_investigator.llm_provider = "martllm"
+    Rails.configuration.x.frank_investigator.llm_models = [ "x-ai/grok-4.3" ]
+    ENV["MARTLLM_API_KEY"] = "test-martllm-key"
+    ENV.delete("OPENAI_API_KEY")
+
+    assert_equal "MARTLLM_API_KEY", Llm::ProviderConfig.api_key_env
+    assert_equal "x-ai/grok-4.3", Llm::ProviderConfig.primary_model
+    assert_predicate Llm::ProviderConfig, :available?
+
+    chat = Llm::ProviderConfig.chat(model: "x-ai/grok-4.3")
+    assert_equal "https://api.martllm.com/v1", chat.provider.api_base
+    assert_equal "Bearer test-martllm-key", chat.provider.headers["Authorization"]
+    assert_nil RubyLLM.config.openai_api_base
+
+    claim = Claim.create!(canonical_text: "The ministry published the figure", canonical_fingerprint: "martllm_provider")
+    stub = stub_request(:post, "https://api.martllm.com/v1/chat/completions")
+      .with(headers: { "Authorization" => "Bearer test-martllm-key" }) do |request|
+        body = JSON.parse(request.body)
+        body.fetch("model") == "x-ai/grok-4.3" && body.dig("response_format", "json_schema", "strict") == true
+      end
+      .to_return(
+        status: 200,
+        headers: { "Content-Type" => "application/json" },
+        body: {
+          id: "chatcmpl-martllm-test",
+          model: "x-ai/grok-4.3",
+          choices: [ {
+            message: { role: "assistant", content: { verdict: "disputed", confidence_score: 0.6, reason_summary: "Sources disagree." }.to_json },
+            finish_reason: "stop"
+          } ],
+          usage: { prompt_tokens: 80, completion_tokens: 40, total_tokens: 120 }
+        }.to_json
+      )
+
+    assessment = Llm::RubyLlmClient.new.call(claim:, evidence_packet: [])
+    assert_equal "disputed", assessment&.verdict
+    assert_requested stub, times: 1
+
+    ENV.delete("MARTLLM_API_KEY")
+    assert_not Llm::ProviderConfig.available?
+  ensure
+    Rails.configuration.x.frank_investigator.llm_provider = original_provider
+    Rails.configuration.x.frank_investigator.llm_models = original_models
+    ENV["MARTLLM_API_KEY"] = original_martllm
+    ENV["OPENAI_API_KEY"] = original_openai
   end
 end

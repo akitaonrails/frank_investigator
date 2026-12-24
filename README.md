@@ -75,6 +75,7 @@ OPENROUTER_API_KEY=your_key_here           # Required when FRANK_INVESTIGATOR_LL
 OPENAI_API_KEY=your_key_here               # Required when FRANK_INVESTIGATOR_LLM_PROVIDER=openai, and for direct OpenAI embeddings
 CHEAPER_INFERENCE_API_KEY=your_key_here    # Required when FRANK_INVESTIGATOR_LLM_PROVIDER=cheaperinference
 HOPSCOTCH_API_KEY=your_key_here            # Required when FRANK_INVESTIGATOR_LLM_PROVIDER=hopscotch
+MARTLLM_API_KEY=your_key_here              # Required when FRANK_INVESTIGATOR_LLM_PROVIDER=martllm
 ```
 
 Optional configuration:
@@ -83,7 +84,7 @@ Optional configuration:
 FRANK_INVESTIGATOR_LOCALE=pt-BR            # en or pt-BR (default: pt-BR)
 FRANK_INVESTIGATOR_MAX_LINK_DEPTH=1        # How deep to follow links (default: 1)
 FRANK_INVESTIGATOR_ARTICLE_FRESHNESS_TTL=3600  # Cache TTL in seconds (default: 3600)
-FRANK_INVESTIGATOR_LLM_PROVIDER=openrouter      # or openai, cheaperinference (default model: gpt-5.4-mini), or hopscotch (default model: z-ai/glm-5.3)
+FRANK_INVESTIGATOR_LLM_PROVIDER=openrouter      # or openai, cheaperinference (default model: gpt-5.4-mini), hopscotch (default model: z-ai/glm-5.3), or martllm (default model: x-ai/grok-4.3)
 FRANK_INVESTIGATOR_LLM_MODELS=openai/gpt-5-mini,anthropic/claude-sonnet-4-6,google/gemini-2.5-pro
 FRANK_INVESTIGATOR_VECTOR_SEARCH_ENABLED=true
 FRANK_INVESTIGATOR_EMBEDDING_PROVIDER=openrouter   # or openai
@@ -181,8 +182,10 @@ that provider's key to `.kamal/secrets`, and list the key name under
 `env.secret` in `config/deploy.yml`. Kamal fails a deploy when a key declared in
 `env.secret` is absent from `.kamal/secrets`, so add both together. The
 `cheaperinference` provider uses `CHEAPER_INFERENCE_API_KEY` (default
-`gpt-5.4-mini`), and `hopscotch` uses `HOPSCOTCH_API_KEY` (default
-`z-ai/glm-5.3`).
+`gpt-5.4-mini`), `hopscotch` uses `HOPSCOTCH_API_KEY` (default
+`z-ai/glm-5.3`), and `martllm` uses `MARTLLM_API_KEY` (default
+`x-ai/grok-4.3`; keys at
+https://martllm.com/signup?ref=agent:frank_investigator&next=/dashboard/keys).
 
 Then bootstrap the server:
 

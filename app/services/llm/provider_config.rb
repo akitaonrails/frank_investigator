@@ -8,7 +8,9 @@ module Llm
     CHEAPER_INFERENCE_API_BASE = "https://api.cheaperinference.com/v1".freeze
     HOPSCOTCH_DEFAULT_MODELS = "z-ai/glm-5.3".freeze
     HOPSCOTCH_API_BASE = "https://api.hopscotchlabs.ai/v1".freeze
-    KNOWN_PROVIDERS = %w[openrouter openai cheaperinference hopscotch].freeze
+    MARTLLM_DEFAULT_MODELS = "x-ai/grok-4.3".freeze
+    MARTLLM_API_BASE = "https://api.martllm.com/v1".freeze
+    KNOWN_PROVIDERS = %w[openrouter openai cheaperinference hopscotch martllm].freeze
 
     def provider
       raw = Rails.configuration.x.frank_investigator.llm_provider.to_s.presence || "openrouter"
@@ -43,6 +45,8 @@ module Llm
         "CHEAPER_INFERENCE_API_KEY"
       when "hopscotch"
         "HOPSCOTCH_API_KEY"
+      when "martllm"
+        "MARTLLM_API_KEY"
       else
         "OPENROUTER_API_KEY"
       end
@@ -56,6 +60,8 @@ module Llm
         CHEAPER_INFERENCE_DEFAULT_MODELS
       when "hopscotch"
         HOPSCOTCH_DEFAULT_MODELS
+      when "martllm"
+        MARTLLM_DEFAULT_MODELS
       else
         OPENROUTER_DEFAULT_MODELS
       end
@@ -72,6 +78,7 @@ module Llm
     def chat(model:)
       return cheaper_inference_chat(model:) if provider == "cheaperinference"
       return hopscotch_chat(model:) if provider == "hopscotch"
+      return martllm_chat(model:) if provider == "martllm"
 
       RubyLLM.chat(
         model:,
@@ -98,6 +105,15 @@ module Llm
       RubyLLM.context do |config|
         config.openai_api_key = ENV["HOPSCOTCH_API_KEY"]
         config.openai_api_base = HOPSCOTCH_API_BASE
+      end.chat(model:, provider: :openai, assume_model_exists: true)
+    end
+
+    # MartLLM is OpenAI-compatible and takes maker/model ids such as
+    # x-ai/grok-4.3. Same isolated OpenAI context as Cheaper Inference.
+    def martllm_chat(model:)
+      RubyLLM.context do |config|
+        config.openai_api_key = ENV["MARTLLM_API_KEY"]
+        config.openai_api_base = MARTLLM_API_BASE
       end.chat(model:, provider: :openai, assume_model_exists: true)
     end
   end

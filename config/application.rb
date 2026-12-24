@@ -52,6 +52,8 @@ module FrankInvestigator
       "gpt-5.4-mini"
     when "hopscotch"
       "z-ai/glm-5.3"
+    when "martllm"
+      "x-ai/grok-4.3"
     else
       ENV["FRANK_INVESTIGATOR_OPENROUTER_MODELS"].presence ||
         "openai/gpt-5-mini,anthropic/claude-sonnet-4-6,google/gemini-2.5-pro"
