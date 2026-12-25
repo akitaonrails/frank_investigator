@@ -152,6 +152,7 @@ class Llm::ProviderConfigTest < ActiveSupport::TestCase
     assert_equal "deepseek/deepseek-v4-flash", chat.model.id
     assert_equal "https://api.trustedrouter.com/v1", chat.provider.api_base
     assert_equal "Bearer test-trustedrouter-key", chat.provider.headers["Authorization"]
+    assert_equal({ "X-Title" => "Frank Investigator" }, chat.headers)
     assert_nil RubyLLM.config.openai_api_base
   ensure
     Rails.configuration.x.frank_investigator.llm_provider = original_provider

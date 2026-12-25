@@ -109,12 +109,14 @@ module Llm
     end
 
     # TrustedRouter is OpenAI-compatible and takes vendor/model ids such as
-    # deepseek/deepseek-v4-flash. Same isolated OpenAI context as above.
+    # deepseek/deepseek-v4-flash. Same isolated OpenAI context as above, plus
+    # an X-Title header that names the app.
     def trusted_router_chat(model:)
       RubyLLM.context do |config|
         config.openai_api_key = ENV["TRUSTEDROUTER_API_KEY"]
         config.openai_api_base = TRUSTEDROUTER_API_BASE
       end.chat(model:, provider: :openai, assume_model_exists: true)
+        .with_headers("X-Title" => "Frank Investigator")
     end
   end
 end
