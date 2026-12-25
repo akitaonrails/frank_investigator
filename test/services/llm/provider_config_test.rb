@@ -31,7 +31,8 @@ class Llm::ProviderConfigTest < ActiveSupport::TestCase
       "openai" => "gpt-6.1-terra",
       "openrouter" => "openai/gpt-5-mini",
       "cheaperinference" => "gpt-5.4-mini",
-      "hopscotch" => "z-ai/glm-5.3"
+      "hopscotch" => "z-ai/glm-5.3",
+      "trustedrouter" => "deepseek/deepseek-v4-flash"
     }
 
     expected_fallbacks.each do |provider, expected|
@@ -129,6 +130,33 @@ class Llm::ProviderConfigTest < ActiveSupport::TestCase
     Rails.configuration.x.frank_investigator.llm_provider = original_provider
     Rails.configuration.x.frank_investigator.llm_models = original_models
     ENV["HOPSCOTCH_API_KEY"] = original_hopscotch
+    ENV["OPENROUTER_API_KEY"] = original_openrouter
+  end
+
+  test "uses trustedrouter key and api base when llm provider is trustedrouter" do
+    original_provider = Rails.configuration.x.frank_investigator.llm_provider
+    original_models = Rails.configuration.x.frank_investigator.llm_models
+    original_trustedrouter = ENV["TRUSTEDROUTER_API_KEY"]
+    original_openrouter = ENV["OPENROUTER_API_KEY"]
+
+    Rails.configuration.x.frank_investigator.llm_provider = "trustedrouter"
+    Rails.configuration.x.frank_investigator.llm_models = [ "deepseek/deepseek-v4-flash" ]
+    ENV["TRUSTEDROUTER_API_KEY"] = "test-trustedrouter-key"
+    ENV.delete("OPENROUTER_API_KEY")
+
+    assert_equal "TRUSTEDROUTER_API_KEY", Llm::ProviderConfig.api_key_env
+    assert_equal "deepseek/deepseek-v4-flash", Llm::ProviderConfig.default_models_for("trustedrouter")
+    assert_predicate Llm::ProviderConfig, :available?
+
+    chat = Llm::ProviderConfig.chat(model: "deepseek/deepseek-v4-flash")
+    assert_equal "deepseek/deepseek-v4-flash", chat.model.id
+    assert_equal "https://api.trustedrouter.com/v1", chat.provider.api_base
+    assert_equal "Bearer test-trustedrouter-key", chat.provider.headers["Authorization"]
+    assert_nil RubyLLM.config.openai_api_base
+  ensure
+    Rails.configuration.x.frank_investigator.llm_provider = original_provider
+    Rails.configuration.x.frank_investigator.llm_models = original_models
+    ENV["TRUSTEDROUTER_API_KEY"] = original_trustedrouter
     ENV["OPENROUTER_API_KEY"] = original_openrouter
   end
 end

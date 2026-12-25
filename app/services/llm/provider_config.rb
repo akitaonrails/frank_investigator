@@ -8,7 +8,9 @@ module Llm
     CHEAPER_INFERENCE_API_BASE = "https://api.cheaperinference.com/v1".freeze
     HOPSCOTCH_DEFAULT_MODELS = "z-ai/glm-5.3".freeze
     HOPSCOTCH_API_BASE = "https://api.hopscotchlabs.ai/v1".freeze
-    KNOWN_PROVIDERS = %w[openrouter openai cheaperinference hopscotch].freeze
+    TRUSTEDROUTER_DEFAULT_MODELS = "deepseek/deepseek-v4-flash".freeze
+    TRUSTEDROUTER_API_BASE = "https://api.trustedrouter.com/v1".freeze
+    KNOWN_PROVIDERS = %w[openrouter openai cheaperinference hopscotch trustedrouter].freeze
 
     def provider
       raw = Rails.configuration.x.frank_investigator.llm_provider.to_s.presence || "openrouter"
@@ -43,6 +45,8 @@ module Llm
         "CHEAPER_INFERENCE_API_KEY"
       when "hopscotch"
         "HOPSCOTCH_API_KEY"
+      when "trustedrouter"
+        "TRUSTEDROUTER_API_KEY"
       else
         "OPENROUTER_API_KEY"
       end
@@ -56,6 +60,8 @@ module Llm
         CHEAPER_INFERENCE_DEFAULT_MODELS
       when "hopscotch"
         HOPSCOTCH_DEFAULT_MODELS
+      when "trustedrouter"
+        TRUSTEDROUTER_DEFAULT_MODELS
       else
         OPENROUTER_DEFAULT_MODELS
       end
@@ -72,6 +78,7 @@ module Llm
     def chat(model:)
       return cheaper_inference_chat(model:) if provider == "cheaperinference"
       return hopscotch_chat(model:) if provider == "hopscotch"
+      return trusted_router_chat(model:) if provider == "trustedrouter"
 
       RubyLLM.chat(
         model:,
@@ -98,6 +105,15 @@ module Llm
       RubyLLM.context do |config|
         config.openai_api_key = ENV["HOPSCOTCH_API_KEY"]
         config.openai_api_base = HOPSCOTCH_API_BASE
+      end.chat(model:, provider: :openai, assume_model_exists: true)
+    end
+
+    # TrustedRouter is OpenAI-compatible and takes vendor/model ids such as
+    # deepseek/deepseek-v4-flash. Same isolated OpenAI context as above.
+    def trusted_router_chat(model:)
+      RubyLLM.context do |config|
+        config.openai_api_key = ENV["TRUSTEDROUTER_API_KEY"]
+        config.openai_api_base = TRUSTEDROUTER_API_BASE
       end.chat(model:, provider: :openai, assume_model_exists: true)
     end
   end

@@ -25,6 +25,7 @@ class LlmConfigurationTest < ActiveSupport::TestCase
     assert_equal Llm::ProviderConfig.default_models_for("openrouter").split(","), boot_models
     assert_equal [ "gpt-5.4-mini" ], boot_models("FRANK_INVESTIGATOR_LLM_PROVIDER" => "cheaperinference")
     assert_equal [ "z-ai/glm-5.3" ], boot_models("FRANK_INVESTIGATOR_LLM_PROVIDER" => "hopscotch")
+    assert_equal [ "deepseek/deepseek-v4-flash" ], boot_models("FRANK_INVESTIGATOR_LLM_PROVIDER" => "trustedrouter")
     assert_equal [ "vendor/legacy-model" ], boot_models("FRANK_INVESTIGATOR_OPENROUTER_MODELS" => "vendor/legacy-model")
   end
 
