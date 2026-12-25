@@ -73,8 +73,6 @@ Required environment variables:
 ```bash
 OPENROUTER_API_KEY=your_key_here           # Required when FRANK_INVESTIGATOR_LLM_PROVIDER=openrouter
 OPENAI_API_KEY=your_key_here               # Required when FRANK_INVESTIGATOR_LLM_PROVIDER=openai, and for direct OpenAI embeddings
-CHEAPER_INFERENCE_API_KEY=your_key_here    # Required when FRANK_INVESTIGATOR_LLM_PROVIDER=cheaperinference
-HOPSCOTCH_API_KEY=your_key_here            # Required when FRANK_INVESTIGATOR_LLM_PROVIDER=hopscotch
 ```
 
 Optional configuration:
@@ -83,7 +81,7 @@ Optional configuration:
 FRANK_INVESTIGATOR_LOCALE=pt-BR            # en or pt-BR (default: pt-BR)
 FRANK_INVESTIGATOR_MAX_LINK_DEPTH=1        # How deep to follow links (default: 1)
 FRANK_INVESTIGATOR_ARTICLE_FRESHNESS_TTL=3600  # Cache TTL in seconds (default: 3600)
-FRANK_INVESTIGATOR_LLM_PROVIDER=openrouter      # or openai, cheaperinference (default model: gpt-5.4-mini), or hopscotch (default model: z-ai/glm-5.3)
+FRANK_INVESTIGATOR_LLM_PROVIDER=openrouter      # or openai
 FRANK_INVESTIGATOR_LLM_MODELS=openai/gpt-5-mini,anthropic/claude-sonnet-4-6,google/gemini-2.5-pro
 FRANK_INVESTIGATOR_VECTOR_SEARCH_ENABLED=true
 FRANK_INVESTIGATOR_EMBEDDING_PROVIDER=openrouter   # or openai
@@ -174,15 +172,6 @@ Secret hygiene:
 - Never commit `.kamal/secrets`, `.kamal/secrets.<destination>`, `.kamal/secrets-common`, `config/deploy.env`, or `config/master.key`.
 - The repo only tracks example files such as `.kamal/secrets.example` and `config/deploy.env.example`.
 - Keep real runtime secrets in ignored local files or your shell environment, not in tracked YAML, compose files, or docs.
-
-To route chat analysis through a provider other than the deployed default, set
-`FRANK_INVESTIGATOR_LLM_PROVIDER` in `config/deploy.yml` under `env.clear`, add
-that provider's key to `.kamal/secrets`, and list the key name under
-`env.secret` in `config/deploy.yml`. Kamal fails a deploy when a key declared in
-`env.secret` is absent from `.kamal/secrets`, so add both together. The
-`cheaperinference` provider uses `CHEAPER_INFERENCE_API_KEY` (default
-`gpt-5.4-mini`), and `hopscotch` uses `HOPSCOTCH_API_KEY` (default
-`z-ai/glm-5.3`).
 
 Then bootstrap the server:
 
@@ -291,6 +280,10 @@ Set `FRANK_INVESTIGATOR_LOCALE` to switch. LLM analysis results (reason summarie
 ## Audience
 
 Brazil-first source profiling and testing for outlets such as UOL, G1, CartaCapital, Revista Oeste, Gazeta do Povo, VEJA, Folha, Estadao, and Agencia Brasil. US and international sources are also supported.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Note that **we are not accepting third-party integrations, LLM routers/gateways, or vendor-specific provider additions**; pull requests adding external third-party services or dependencies will be closed.
 
 ## License
 
