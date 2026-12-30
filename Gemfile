@@ -73,7 +73,7 @@ group :test do
   # Code coverage [https://github.com/simplecov-ruby/simplecov]
   gem "simplecov", require: false
   # Stub HTTP requests to LLM APIs and web search
-  gem "webmock", "~> 5.1"
+  gem "webmock", "~> 6.0"
 end
 
 gem "tailwindcss-rails", "~> 4.7"
